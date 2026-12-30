@@ -89,7 +89,7 @@ labels:
 
 ## Standalone Docker
 
-For an existing host TLS proxy, run the two application processes directly. Use the same env file as Compose and a new volume. These commands create a separate installation.
+For an existing host TLS proxy, run the two application processes directly. Use the same env file as Compose and a new volume. Load the [release image](README.md#3-start-current-phase) before starting. These commands create a separate installation.
 
 ```sh
 image=ghcr.io/currentphase/currentphase:0.1.0-rc.1

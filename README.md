@@ -2,13 +2,13 @@
 
 Run your own MCP server on a VPS. Your assistant connects over HTTPS. The VPS sends scheduled posts even when your laptop is closed.
 
-> Release candidate. The clone and pull commands below require the deployment repository and the matching GHCR image to be published first.
+> **Release candidate 0.1.0-rc.1 · Linux amd64** · [Download the Docker image](https://github.com/currentphase/current-test/releases/tag/v0.1.0-rc.1)
 
 [Requirements](#before-you-start) · [Configuration](configuration.md) · [Social accounts](providers.md) · [Maintenance](maintenance.md) · [Troubleshooting](maintenance.md#troubleshooting)
 
 ## Before you start
 
-- A Linux VPS with SSH access, Git and [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/ubuntu/). Run `docker compose version` on the VPS to check.
+- A Linux VPS with SSH access, curl, Git and [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/ubuntu/). Run `docker compose version` on the VPS to check.
 - A hostname such as `mcp.yourdomain.com`. Point its DNS A record at the VPS IP. Only add an AAAA record if IPv6 reaches this server. Allow TCP ports 80 and 443.
 - An [OAuth provider](configuration.md#authentication) that supports your assistant. Have its issuer URL and signing key URL ready. Current Phase checks sign-ins. It does not host the sign-in page.
 
@@ -51,13 +51,24 @@ Save with **Ctrl+O**, **Enter**, then **Ctrl+X**. Use your own values. Leave soc
 
 > **Already hosting a site on this VPS?** The bundled Caddy needs ports 80 and 443. If another proxy uses them, follow the [existing proxy guide](configuration.md#reverse-proxies) before starting.
 
+Download the prebuilt image on your VPS. This works without a GitHub login. Stop if the checksum fails.
+
+```sh
+base=https://github.com/currentphase/current-test/releases/download/v0.1.0-rc.1
+curl -fsSLO "$base/currentphase-amd64.tar.gz" &&
+echo "817841602dd6103dd38d196039094c09d41170f30aec2a3d379f4e09c4a904bc  currentphase-amd64.tar.gz" | sha256sum -c - &&
+docker load -i currentphase-amd64.tar.gz
+```
+
+Once Docker prints **Loaded image**, start the services.
+
 ```sh
 docker compose up -d
 docker compose ps
 docker compose logs mcp worker
 ```
 
-The first start downloads the images. Look for **healthy** next to mcp and **Publishing worker started** in the logs. Open the **/health** link printed by mcp. Once Caddy has a certificate you should see `{"status":"ok"}`. This checks the server. Sign-in is tested in the next step.
+The first start downloads Caddy if needed. Look for **healthy** next to mcp and **Publishing worker started** in the logs. Open the **/health** link printed by mcp. Once Caddy has a certificate you should see `{"status":"ok"}`. This checks the server. Sign-in is tested in the next step.
 
 ## 4. Connect your AI assistant
 

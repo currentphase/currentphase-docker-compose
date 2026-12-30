@@ -46,12 +46,17 @@ Verify accounts and drafts from your assistant. Check queued posts against actua
 
 ## Updates
 
-Back up first and record your current revision with `git rev-parse HEAD`. Review the release notes and compare currentphase.env.example with your settings. The image tag is pinned. Pulling alone does not select a new version.
+Back up first and record your current revision with `git rev-parse HEAD`. Review the release notes and compare currentphase.env.example with your settings. Load the matching release archive using the updated [Quickstart](README.md#3-start-current-phase) after pulling the repository and before stopping the worker. Skip the Caddy pull if using an external proxy. The image tag is pinned. Pulling alone does not select a new version.
 
 ```sh
 git pull --ff-only
 docker compose config -q
-docker compose pull
+```
+
+Load the new image now. After Docker confirms the image tag, run the following commands.
+
+```sh
+docker compose pull caddy
 docker compose stop worker
 docker compose up -d
 docker compose ps

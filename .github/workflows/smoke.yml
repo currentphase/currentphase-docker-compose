@@ -14,7 +14,14 @@ jobs:
           set -euo pipefail
           cp currentphase.env.example currentphase.env
           docker compose config -q
-          docker compose pull
+          docker compose pull caddy
+          if ! docker compose pull mcp; then
+            base=https://github.com/currentphase/current-test/releases/download/v0.1.0-rc.1
+            curl -fsSLO "$base/currentphase-amd64.tar.gz"
+            curl -fsSLO "$base/SHA256SUMS"
+            sha256sum -c SHA256SUMS
+            docker load -i currentphase-amd64.tar.gz
+          fi
           if docker compose run --rm --no-deps mcp >error.log 2>&1; then exit 1; fi
           grep 'Set CP_DOMAIN' error.log
           printf 'CP_DOMAIN=mcp.test\nCP_OIDC_ISSUER=https://login.test\nCP_JWKS_URL=https://login.test/keys\n' > currentphase.env

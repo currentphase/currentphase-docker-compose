@@ -118,7 +118,25 @@ Enable Current Phase in a new chat. Ask **List my connected social accounts**. A
 
 ## 5. Connect your social accounts
 
-Select a platform to open its setup guide. Connect only the accounts you want to use. You can also skip this step and come back later.
+**Find your sign-in ID**
+
+Use the same account you used to sign in to Current Phase in step 4. The server uses the `sub` (subject) in your MCP access token to match social accounts to your chat.
+
+- **Keycloak with default user IDs** — In the admin console, select the realm used by Current Phase. Open **Users**, search for your email, open your account and copy **ID**.
+- **Other providers or custom IDs** — Ask your sign-in administrator for the exact `sub` issued to your account for this MCP server. It can differ between clients.
+
+**Enter your ID once per SSH session**
+
+In the Compose folder on your VPS, run the two lines below. Paste only the ID when prompted and press Enter. Never paste an access token.
+
+```sh
+printf 'Your sign-in ID (sub) > '
+IFS= read -r CP_OIDC_SUBJECT
+```
+
+**Choose a platform**
+
+Click an icon and run its command in the same terminal. Enter your social account key, app password or webhook URL only at the hidden prompt. You can add more accounts later.
 
 <p>
   <a href="./providers.md#bluesky"><img src="./icons/bluesky.png" width="36" height="36" alt="Bluesky" title="Bluesky"></a>
@@ -135,7 +153,7 @@ Select a platform to open its setup guide. Connect only the accounts you want to
   <a href="./providers.md#wordpresscom"><img src="./icons/wordpress.png" width="36" height="36" alt="WordPress.com" title="WordPress.com"></a>
 </p>
 
-Once connected, try this in your chat.
+Back in chat, ask **List my connected social accounts**. If the account is missing, [check the sign-in ID and connection](./providers.md#verify-your-account). Once it appears, try your first draft.
 
 > Show my connected accounts and draft a launch announcement for one of them. Let me review it before publishing
 

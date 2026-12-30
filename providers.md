@@ -1,8 +1,24 @@
 # Connect social accounts
 
-Run these commands from the Compose directory on your VPS. Replace `YOUR_USER_ID` with the user ID from your OAuth provider (the access token’s `sub`). Use the same identity you used to sign in with your assistant.
+## Before you connect
 
-Enter credentials only at the hidden prompt. Keep them out of commands, configuration files and chat.
+**Find your sign-in ID**
+
+Use the same account you used to sign in to Current Phase in step 4. The server uses the `sub` (subject) in your MCP access token to match social accounts to your chat.
+
+- **Keycloak with default user IDs** — In the admin console, select the realm used by Current Phase. Open **Users**, search for your email, open your account and copy **ID**.
+- **Other providers or custom IDs** — Ask your sign-in administrator for the exact `sub` issued to your account for this MCP server. It can differ between clients.
+
+**Enter your ID once per SSH session**
+
+In the Compose folder on your VPS, run the two lines below. Paste only the ID when prompted and press Enter. Never paste an access token.
+
+```sh
+printf 'Your sign-in ID (sub) > '
+IFS= read -r CP_OIDC_SUBJECT
+```
+
+The commands below use the ID you entered. Repeat this step after reconnecting over SSH or switching users. Enter social credentials only at the hidden prompt.
 
 ## Bluesky
 
@@ -11,20 +27,20 @@ Enter credentials only at the hidden prompt. Keep them out of commands, configur
 Replace `yourhandle.bsky.social` with your own destination.
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect bluesky yourhandle.bsky.social
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect bluesky yourhandle.bsky.social
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## X
 
 **What you need** — User token with users.read, tweet.read and tweet.write from your developer application
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect x
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect x
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## Telegram
 
@@ -33,20 +49,20 @@ docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/a
 Replace `@your_channel` with your own destination.
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect telegram @your_channel
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect telegram @your_channel
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## Discord
 
 **What you need** — Incoming webhook URL for the channel
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect discord
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect discord
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## Slack
 
@@ -55,10 +71,10 @@ docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/a
 Replace `general` with your own destination.
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect slack general
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect slack general
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## WordPress.com
 
@@ -67,10 +83,10 @@ docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/a
 Replace `SITE_ID` with your own destination.
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect wordpress SITE_ID
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect wordpress SITE_ID
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## Mastodon
 
@@ -79,20 +95,20 @@ docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/a
 Replace `mastodon.social` with your own destination.
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect mastodon mastodon.social
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect mastodon mastodon.social
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## Dev.to
 
 **What you need** — Dev.to personal API key
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect devto
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect devto
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## Hashnode
 
@@ -101,10 +117,10 @@ docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/a
 Replace `PUBLICATION_ID` with your own destination.
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect hashnode PUBLICATION_ID
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect hashnode PUBLICATION_ID
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## Tumblr
 
@@ -113,20 +129,20 @@ docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/a
 Replace `BLOG_NAME` with your own destination.
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect tumblr BLOG_NAME
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect tumblr BLOG_NAME
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## Medium
 
 **What you need** — Existing legacy integration token
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect medium
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect medium
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## Ghost
 
@@ -135,17 +151,17 @@ docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/a
 Replace `https://YOUR_SITE.ghost.io` with your own destination.
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js connect ghost https://YOUR_SITE.ghost.io
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js connect ghost https://YOUR_SITE.ghost.io
 ```
 
-[Check the connection](#verify-your-account)
+[Set your sign-in ID](#before-you-connect) · [Check the connection](#verify-your-account)
 
 ## Verify your account
 
-Verify with the same subject. Use the returned account ID for later operations.
+Run this in the same terminal. Ask your assistant to list your accounts and compare the results. If the CLI shows an account missing from chat, verify the issuer and exact subject with your administrator before connecting again. The social account ID in this list is for managing that connection. Keep using your sign-in ID for `CP_OIDC_SUBJECT`.
 
 ```sh
-docker compose exec -e CP_OIDC_SUBJECT='YOUR_USER_ID' mcp node mcp-server/dist/accounts.js list
+docker compose exec -e CP_OIDC_SUBJECT="${CP_OIDC_SUBJECT:-}" mcp node mcp-server/dist/accounts.js list
 ```
 
 To rotate a credential replace `list` with `reconnect ACCOUNT_ID TARGET`, omitting TARGET for platforms without one. To remove an account, cancel pending jobs first, use `disconnect ACCOUNT_ID`, then revoke the credential at the provider.

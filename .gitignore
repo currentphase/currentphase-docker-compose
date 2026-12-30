@@ -1,0 +1,8 @@
+currentphase.env
+currentphase.env.*
+!currentphase.env.example
+.env*
+*.tar*
+*.key
+*.sqlite*
+*.pem

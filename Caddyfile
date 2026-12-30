@@ -1,0 +1,3 @@
+{$CP_DOMAIN} {
+    reverse_proxy mcp:3080
+}

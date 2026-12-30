@@ -1,0 +1,47 @@
+name: Docker QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          set -euo pipefail
+          cp currentphase.env.example currentphase.env
+          docker compose config -q
+          docker compose pull
+          if docker compose run --rm --no-deps mcp >error.log 2>&1; then exit 1; fi
+          grep 'Set CP_DOMAIN' error.log
+          printf 'CP_DOMAIN=mcp.test\nCP_OIDC_ISSUER=https://login.test\nCP_JWKS_URL=https://login.test/keys\n' > currentphase.env
+          docker compose run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile
+          sed -i '/reverse_proxy/i\    tls internal' Caddyfile
+          trap 'docker compose logs --tail 30' EXIT
+          docker compose up -d --wait --wait-timeout 90
+          docker compose ps
+          docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt /tmp/root.crt
+          check() { curl --cacert /tmp/root.crt --resolve mcp.test:443:127.0.0.1 -sS "$@"; }
+          check https://mcp.test/health | grep '"ok"'
+          check https://mcp.test/.well-known/oauth-protected-resource/mcp | grep 'https://mcp.test/mcp'
+          test "$(check -o /dev/null -w '%{http_code}' -X POST https://mcp.test/mcp)" = 401
+          docker compose logs worker | grep 'Publishing worker started'
+          docker compose exec -T -e CP_OIDC_SUBJECT=test mcp node mcp-server/dist/accounts.js list
+          docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}'
+          docker image inspect ghcr.io/currentphase/currentphase:0.1.0-rc.1 --format '{{.Size}}'
+          docker compose exec -T mcp sh -c 'test -s /data/community.sqlite && test "$(wc -c </data/credentials.key)" = 32 && echo sample >/data/probe'
+          docker compose stop
+          backup() { docker compose run --rm -T --no-deps mcp tar -C /data "$@"; }
+          backup -cf - . > /tmp/backup.tar
+          docker compose up -d --wait --force-recreate
+          verify() { docker compose exec -T mcp sh -c 'test -s /data/community.sqlite && test "$(cat /data/probe)" = sample && tar -C /data -df - ./credentials.key' < /tmp/backup.tar; }
+          verify
+          docker compose down
+          export COMPOSE_PROJECT_NAME=restore
+          backup -xf - < /tmp/backup.tar
+          docker compose up -d --wait
+          verify
+          docker compose logs worker | grep 'Publishing worker started'

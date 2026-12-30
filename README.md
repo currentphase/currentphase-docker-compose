@@ -22,14 +22,23 @@ Open Terminal. Replace USER and SERVER_IP with the SSH details from your VPS pro
 ssh USER@SERVER_IP
 ```
 
-Run the remaining commands on the VPS.
+**On your VPS** — Wait for SSH to sign you in. Run the rest of the installation in that session. If you see `Connection closed` or your Mac prompt returns, reconnect before continuing.
+
+**First installation only** — Download the Compose files on the server.
 
 ```sh
-git clone https://github.com/currentphase/currentphase-docker-compose.git
-cd currentphase-docker-compose
+git clone https://github.com/currentphase/currentphase-docker-compose.git "$HOME/currentphase-docker-compose" &&
+cd "$HOME/currentphase-docker-compose" &&
+pwd
 ```
 
+Save the path printed by `pwd`. After reconnecting, return to that folder with `cd "$HOME/currentphase-docker-compose"`. If you installed in `/opt/current-phase/deployment`, use `cd /opt/current-phase/deployment` instead. Keep using the same folder so Compose finds your existing data.
+
 ## 2. Configure your server
+
+If you already filled in `currentphase.env` on this VPS, skip to step 3. If you uploaded it to the parent directory, run `cp -n ../currentphase.env . && chmod 600 currentphase.env` first.
+
+For a new configuration, run these commands.
 
 ```sh
 cp -n currentphase.env.example currentphase.env
@@ -49,9 +58,19 @@ Save with **Ctrl+O**, **Enter**, then **Ctrl+X**. Use your own values. Leave soc
 
 ## 3. Start Current Phase
 
-> **Already hosting a site on this VPS?** The bundled Caddy needs ports 80 and 443. If another proxy uses them, follow the [existing proxy guide](configuration.md#reverse-proxies) before starting.
+**Check your folder first**
 
-Download the prebuilt image on your VPS. This works without a GitHub login. Stop if the checksum fails.
+```sh
+pwd
+ls compose.yaml currentphase.env
+docker compose config --services
+```
+
+Expect **mcp**, **worker** and **caddy** in any order. This lists available services. They haven’t started yet. With an existing proxy override, only **mcp** and **worker** may appear.
+
+If you see `no configuration file provided`, return to the folder from step 1 and repeat this check. If the file is missing, make sure you cloned the repository on the VPS.
+
+**Load the image once** — If Docker already printed `Loaded image: ghcr.io/currentphase/currentphase:0.1.0-rc.1` on this VPS, skip the download. Otherwise run this block on the VPS. Stop if the checksum fails.
 
 ```sh
 base=https://github.com/currentphase/current-test/releases/download/v0.1.0-rc.1
@@ -60,15 +79,32 @@ echo "817841602dd6103dd38d196039094c09d41170f30aec2a3d379f4e09c4a904bc  currentp
 docker load -i currentphase-amd64.tar.gz
 ```
 
-Once Docker prints **Loaded image**, start the services.
+**Choose one startup option**
+
+**A · New VPS with ports 80 and 443 free** — Start all three services, including Caddy for HTTPS.
 
 ```sh
-docker compose up -d
-docker compose ps
-docker compose logs mcp worker
+docker compose up -d --wait
 ```
 
-The first start downloads Caddy if needed. Look for **healthy** next to mcp and **Publishing worker started** in the logs. Open the **/health** link printed by mcp. Once Caddy has a certificate you should see `{"status":"ok"}`. This checks the server. Sign-in is tested in the next step.
+**B · Existing site with Caddy, Nginx or Traefik** — Keep your current proxy running. Start only the MCP server and publishing worker.
+
+```sh
+docker compose up -d --wait mcp worker
+```
+
+**Check both services** — Run this after either option.
+
+```sh
+docker compose ps
+docker compose logs --tail 30 mcp worker
+```
+
+Look for **healthy** next to mcp and **Publishing worker started** in the logs.
+
+For option B, [connect your existing proxy](configuration.md#reverse-proxies) before testing the public address. Keep using `mcp worker` on startup until the bundled Caddy is disabled. The server can be healthy inside Docker while the public address is still unavailable.
+
+Open the **/health** address printed in the logs. When you see `{"status":"ok"}`, copy the address ending in **/mcp** for your assistant.
 
 ## 4. Connect your AI assistant
 
